@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة المعلم | أ. أحمد رأفت عبدالعظيم</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="dash-header">
+    <div class="container dash-header-inner">
+      <div class="dash-brand">
+        <span class="brand-mark">أ.ر</span>
+        <div>
+          <h1>لوحة متابعة الطلاب والحصص</h1>
+          <p id="dashTeacherLabel">أ. أحمد رأفت عبدالعظيم — إدارة الحضور والمدفوعات وتقارير ولي الأمر</p>
+        </div>
+      </div>
+
+      <div class="dash-header-actions">
+        <a href="homework.html" class="btn btn-outline btn-sm">📷 مصحّح الواجبات</a>
+        <a href="worksheets.html" class="btn btn-outline btn-sm">📝 مولّد الاختبارات</a>
+        <a href="index.html" class="btn btn-outline btn-sm">← العودة للموقع</a>
+        <button type="button" class="btn btn-primary btn-sm" id="addStudentBtn">+ طالب جديد</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container dash-main">
+    <!-- Local Storage Privacy Banner -->
+    <div class="info-banner" role="note">
+      <div>
+        <strong>🔒 خصوصية كاملة:</strong> بيانات طلابك ومدفوعاتك محفوظة على هذا الجهاز فقط (داخل المتصفح) ولا تظهر لزوّار الموقع. يُنصح بحفظ <strong>نسخة احتياطية</strong> أسبوعياً.
+      </div>
+      <div class="info-banner-actions">
+        <button type="button" class="btn btn-ghost btn-xs" id="exportJsonBtn">💾 نسخة احتياطية</button>
+        <label class="btn btn-ghost btn-xs file-btn">
+          📂 استعادة
+          <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
+        </label>
+        <button type="button" class="btn btn-ghost btn-xs" id="exportCsvBtn">📊 تصدير Excel</button>
+      </div>
+    </div>
+
+    <!-- Sample Data Notice (shown only when sample records exist) -->
+    <div class="sample-banner" id="sampleBanner" style="display:none;">
+      <span>معروض حالياً <strong>بيانات تجريبية</strong> عشان تجرّب شكل اللوحة والتقارير فوراً.</span>
+      <button type="button" class="btn btn-outline btn-xs" id="clearSampleBtn">حذف الأمثلة والبدء ببياناتي</button>
+    </div>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="ملخص الإحصائيات">
+      <article class="kpi-card">
+        <span class="kpi-label">إجمالي الطلاب</span>
+        <strong class="kpi-value" id="kpiTotalStudents">0</strong>
+        <span class="kpi-sub" id="kpiActiveBreakdown">0 ابتدائي • 0 إعدادي • 0 ثانوي</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">حصص هذا الشهر</span>
+        <strong class="kpi-value" id="kpiSessionsMonth">0</strong>
+        <span class="kpi-sub" id="kpiAttendanceRate">نسبة الحضور: —</span>
+      </article>
+      <article class="kpi-card kpi-warn">
+        <span class="kpi-label">طلاب قرب انتهاء الباقة</span>
+        <strong class="kpi-value" id="kpiLowBalance">0</strong>
+        <span class="kpi-sub">متبقي حصّتان أو أقل (جاهزون للتجديد)</span>
+      </article>
+      <article class="kpi-card kpi-money">
+        <span class="kpi-label">إجمالي المحصّل</span>
+        <strong class="kpi-value kpi-value-sm" id="kpiRevenue">0</strong>
+        <span class="kpi-sub" id="kpiPending">المتبقي: 0</span>
+      </article>
+    </section>
+
+    <!-- Today's Classes Reminder Strip -->
+    <section class="today-panel" id="todayPanel" aria-label="حصص اليوم وتذكيراتها">
+      <div class="today-head">
+        <div>
+          <h2 id="todayPanelTitle">🔔 حصص اليوم</h2>
+          <p id="todayPanelSub">تذكيرات سريعة بتوقيت القاهرة وتوقيت دولة كل طالب</p>
+        </div>
+        <span class="today-date-pill" id="todayDatePill"></span>
+      </div>
+      <div class="today-list" id="todayList"></div>
+    </section>
+
+    <!-- Toolbar -->
+    <section class="toolbar">
+      <div class="toolbar-search">
+        <input
+          type="search"
+          id="searchInput"
+          class="form-control"
+          placeholder="ابحث باسم الطالب أو رقم ولي الأمر أو الصف..."
+        />
+      </div>
+      <div class="toolbar-filters">
+        <select id="filterStage" class="form-control" aria-label="فلترة بالمرحلة">
+          <option value="all">كل المراحل</option>
+          <option value="primary">ابتدائي</option>
+          <option value="prep">إعدادي</option>
+          <option value="secondary">ثانوي</option>
+        </select>
+        <select id="filterCountry" class="form-control" aria-label="فلترة بالدولة">
+          <option value="all">كل الدول</option>
+        </select>
+        <select id="filterStatus" class="form-control" aria-label="فلترة بالحالة">
+          <option value="all">كل الحالات</option>
+          <option value="low">رصيد منخفض (≤ 2)</option>
+          <option value="unpaid">عليه مبلغ متبقي</option>
+          <option value="paid">مدفوع بالكامل</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Tabs: Students / Weekly Schedule / Sessions Log -->
+    <div class="view-tabs" role="tablist">
+      <button type="button" class="view-tab active" data-view="students" role="tab" aria-selected="true">
+        👨‍🎓 قائمة الطلاب (<span id="countStudentsTab">0</span>)
+      </button>
+      <button type="button" class="view-tab" data-view="schedule" role="tab" aria-selected="false">
+        📅 الجدول الأسبوعي (<span id="countScheduleTab">0</span>)
+      </button>
+      <button type="button" class="view-tab" data-view="sessions" role="tab" aria-selected="false">
+        🗓️ سجل الحصص الأخيرة (<span id="countSessionsTab">0</span>)
+      </button>
+    </div>
+
+    <!-- Students View -->
+    <section id="studentsView">
+      <div class="students-grid" id="studentsGrid"></div>
+      <div class="empty-state" id="studentsEmpty" style="display:none;">
+        <div class="empty-icon">📚</div>
+        <h3>لا يوجد طلاب مطابقون للبحث</h3>
+        <p>اضغط على <strong>"+ طالب جديد"</strong> لإضافة أول طالب وبدء متابعة حصصه ومدفوعاته.</p>
+        <button type="button" class="btn btn-primary" id="emptyAddBtn">+ إضافة طالب</button>
+      </div>
+    </section>
+
+    <!-- Weekly Schedule View -->
+    <section id="scheduleView" style="display:none;">
+      <div class="schedule-note">
+        <span>⏰ الأوقات مضبوطة <strong>بتوقيت القاهرة</strong> ويظهر تحتها تلقائياً توقيت دولة كل طالب (السعودية / الإمارات / الكويت / قطر / إلخ).</span>
+      </div>
+      <div class="week-grid" id="weekGrid"></div>
+    </section>
+
+    <!-- Sessions View -->
+    <section id="sessionsView" style="display:none;">
+      <div class="table-card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>الطالب</th>
+                <th>الحالة</th>
+                <th>الدرس</th>
+                <th>الواجب</th>
+                <th>التقييم</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="sessionsTableBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="sessionsEmpty" style="display:none;border:none;">
+          <p>لم يتم تسجيل أي حصص بعد. اضغط <strong>"تسجيل حصة"</strong> على بطاقة أي طالب.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Add/Edit Student -->
+  <div class="modal-backdrop" id="studentModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="studentModalTitle">
+      <div class="modal-head">
+        <h2 id="studentModalTitle">إضافة طالب جديد</h2>
+        <button type="button" class="icon-close" data-close-modal="studentModal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="studentForm">
+        <input type="hidden" id="stId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="stName">اسم الطالب</label>
+            <input type="text" id="stName" class="form-control" required placeholder="مثال: يوسف خالد" />
+          </div>
+          <div class="form-group">
+            <label for="stPhone">واتساب ولي الأمر (مع رمز الدولة)</label>
+            <input type="tel" id="stPhone" class="form-control" dir="ltr" required placeholder="9665XXXXXXXX" />
+          </div>
+          <div class="form-group">
+            <label for="stCountry">الدولة / العملة</label>
+            <select id="stCountry" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label for="stStage">المرحلة</label>
+            <select id="stStage" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label for="stGrade">الصف الدراسي</label>
+            <select id="stGrade" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label for="stCurriculum">المنهج</label>
+            <select id="stCurriculum" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label for="stTotalSessions">عدد حصص الباقة</label>
+            <input type="number" id="stTotalSessions" class="form-control" min="1" max="100" value="8" required />
+          </div>
+          <div class="form-group">
+            <label for="stRemaining">الحصص المتبقية حالياً</label>
+            <input type="number" id="stRemaining" class="form-control" min="0" max="100" value="8" required />
+          </div>
+          <div class="form-group">
+            <label for="stPackagePrice">سعر الباقة</label>
+            <input type="number" id="stPackagePrice" class="form-control" min="0" step="any" required />
+          </div>
+          <div class="form-group">
+            <label for="stPaidAmount">المبلغ المدفوع</label>
+            <input type="number" id="stPaidAmount" class="form-control" min="0" step="any" required />
+          </div>
+          <div class="form-group full">
+            <label>أيام وموعد الحصة الأسبوعي (بتوقيت القاهرة)</label>
+            <div class="days-picker" id="stDaysPicker">
+              <label class="day-chip"><input type="checkbox" value="6" /><span>السبت</span></label>
+              <label class="day-chip"><input type="checkbox" value="0" /><span>الأحد</span></label>
+              <label class="day-chip"><input type="checkbox" value="1" /><span>الإثنين</span></label>
+              <label class="day-chip"><input type="checkbox" value="2" /><span>الثلاثاء</span></label>
+              <label class="day-chip"><input type="checkbox" value="3" /><span>الأربعاء</span></label>
+              <label class="day-chip"><input type="checkbox" value="4" /><span>الخميس</span></label>
+              <label class="day-chip"><input type="checkbox" value="5" /><span>الجمعة</span></label>
+            </div>
+            <div class="time-row">
+              <div class="time-field">
+                <span class="time-label">الساعة (بتوقيت القاهرة)</span>
+                <input type="time" id="stSlotTime" class="form-control" value="17:00" />
+              </div>
+              <div class="time-field">
+                <span class="time-label">مدة الحصة</span>
+                <select id="stDuration" class="form-control">
+                  <option value="45">45 دقيقة</option>
+                  <option value="60" selected>60 دقيقة</option>
+                  <option value="90">90 دقيقة</option>
+                </select>
+              </div>
+            </div>
+            <div class="tz-preview" id="stTzPreview">اختر الأيام والساعة لعرض الموعد بتوقيت دولة الطالب تلقائياً.</div>
+            <input type="hidden" id="stSchedule" />
+          </div>
+          <div class="form-group full">
+            <label for="stNotes">ملاحظات عامة (اختياري)</label>
+            <textarea id="stNotes" class="form-control" rows="2" placeholder="نقاط قوة، دروس تحتاج تركيز، إلخ..."></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal="studentModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ البيانات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Log Session -->
+  <div class="modal-backdrop" id="sessionModal" hidden>
+    <div class="modal-dialog modal-sm" role="dialog" aria-modal="true" aria-labelledby="sessionModalTitle">
+      <div class="modal-head">
+        <h2 id="sessionModalTitle">تسجيل حصة</h2>
+        <button type="button" class="icon-close" data-close-modal="sessionModal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="sessionForm">
+        <input type="hidden" id="sesStudentId" />
+        <p class="modal-subtitle" id="sesStudentName"></p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="sesDate">تاريخ الحصة</label>
+            <input type="date" id="sesDate" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="sesStatus">الحالة</label>
+            <select id="sesStatus" class="form-control">
+              <option value="present">حضور (يخصم حصة)</option>
+              <option value="excused">غياب بعذر (لا يخصم)</option>
+              <option value="absent">غياب بدون عذر (يخصم حصة)</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="sesTopic">الدرس / الموضوع الذي تم شرحه</label>
+            <input type="text" id="sesTopic" class="form-control" placeholder="مثال: جمع وطرح الكسور غير المتشابهة" required />
+          </div>
+          <div class="form-group">
+            <label for="sesHomework">حالة الواجب</label>
+            <select id="sesHomework" class="form-control">
+              <option value="ممتاز">ممتاز</option>
+              <option value="تم">تم الحل</option>
+              <option value="جزئي">حل جزئي</option>
+              <option value="لم يُحل">لم يُحل</option>
+              <option value="لا يوجد">لا يوجد واجب</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="sesRating">تقييم الفهم (من 5)</label>
+            <select id="sesRating" class="form-control">
+              <option value="5">5 / 5 — ممتاز</option>
+              <option value="4" selected>4 / 5 — جيد جداً</option>
+              <option value="3">3 / 5 — جيد</option>
+              <option value="2">2 / 5 — يحتاج مراجعة</option>
+              <option value="1">1 / 5 — ضعيف</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="sesNextHw">الواجب القادم (اختياري)</label>
+            <input type="text" id="sesNextHw" class="form-control" placeholder="مثال: ص 42 تمارين من 1 إلى 6" />
+          </div>
+          <div class="form-group full">
+            <label for="sesNote">ملاحظة لولي الأمر (اختياري)</label>
+            <textarea id="sesNote" class="form-control" rows="2" placeholder="تفاعل ممتاز اليوم وبدأ يحل بسرعة أكبر..."></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal="sessionModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ + تجهيز التقرير</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Renew Package -->
+  <div class="modal-backdrop" id="renewModal" hidden>
+    <div class="modal-dialog modal-xs" role="dialog" aria-modal="true" aria-labelledby="renewModalTitle">
+      <div class="modal-head">
+        <h2 id="renewModalTitle">تجديد باقة الطالب</h2>
+        <button type="button" class="icon-close" data-close-modal="renewModal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="renewForm">
+        <input type="hidden" id="renStudentId" />
+        <p class="modal-subtitle" id="renStudentName"></p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="renSessions">إضافة عدد حصص</label>
+            <input type="number" id="renSessions" class="form-control" min="1" max="100" value="8" required />
+          </div>
+          <div class="form-group">
+            <label for="renPrice">سعر الباقة الجديدة</label>
+            <input type="number" id="renPrice" class="form-control" min="0" step="any" required />
+          </div>
+          <div class="form-group full">
+            <label for="renPaid">المبلغ المدفوع الآن</label>
+            <input type="number" id="renPaid" class="form-control" min="0" step="any" required />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal="renewModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">تأكيد التجديد</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: WhatsApp Report Preview -->
+  <div class="modal-backdrop" id="reportModal" hidden>
+    <div class="modal-dialog modal-sm" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+      <div class="modal-head">
+        <h2 id="reportModalTitle">تقرير واتساب جاهز لولي الأمر</h2>
+        <button type="button" class="icon-close" data-close-modal="reportModal" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="report-type-tabs" id="reportTypeTabs">
+        <button type="button" class="rt-btn active" data-report-type="monthly">تقرير شامل</button>
+        <button type="button" class="rt-btn" data-report-type="session">تقرير آخر حصة</button>
+        <button type="button" class="rt-btn" data-report-type="reminder">تذكير بموعد الحصة</button>
+        <button type="button" class="rt-btn" data-report-type="renewal">تذكير بالتجديد</button>
+      </div>
+      <textarea id="reportText" class="report-textarea" rows="12"></textarea>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="copyReportBtn">نسخ الرسالة</button>
+        <a href="#" id="sendReportWaBtn" target="_blank" rel="noopener" class="btn btn-whatsapp">إرسال عبر واتساب</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

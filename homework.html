@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مصحّح الواجبات الذكي بالصور | أ. أحمد رأفت عبدالعظيم</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/homework.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="hw-header">
+    <div class="container hw-header-inner">
+      <div class="hw-brand">
+        <span class="brand-mark">أ.ر</span>
+        <div>
+          <h1>مصحّح الواجبات الذكي بالصور</h1>
+          <p id="hwTeacherLabel">أ. أحمد رأفت عبدالعظيم — ارفع صورة الحل لتحديد مكان الخطأ والتصحيح خطوة بخطوة</p>
+        </div>
+      </div>
+      <div class="hw-header-actions">
+        <a href="dashboard.html" class="btn btn-outline-light btn-sm">لوحة المعلم</a>
+        <a href="worksheets.html" class="btn btn-outline-light btn-sm">مولّد الاختبارات</a>
+        <a href="index.html" class="btn btn-outline-light btn-sm">الموقع</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container hw-layout">
+    <!-- Input Column -->
+    <section class="card" aria-label="رفع صورة الواجب">
+      <h2>📷 1. ارفع صورة حل الطالب</h2>
+
+      <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="اضغط أو اسحب صورة الحل هنا">
+        <input type="file" id="hwImageInput" accept="image/jpeg,image/png,image/webp" capture="environment" hidden />
+        <div id="dropPlaceholder">
+          <div class="drop-icon">📸</div>
+          <strong>اضغط لرفع صورة أو التقاطها بالكاميرا</strong>
+          <span>أو اسحب وأفلت الصورة هنا (JPG / PNG / WebP)</span>
+        </div>
+        <img id="previewImg" alt="معاينة صورة الحل" hidden />
+      </div>
+
+      <div class="preview-actions" id="previewActions" hidden>
+        <span id="imageInfoText" class="img-info"></span>
+        <button type="button" class="link-danger" id="removeImgBtn">حذف الصورة</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="hwStudentName">اسم الطالب (اختياري)</label>
+          <input type="text" id="hwStudentName" class="form-control" placeholder="مثال: عبدالله محمد" />
+        </div>
+        <div class="form-group">
+          <label for="hwStage">المرحلة الدراسية</label>
+          <select id="hwStage" class="form-control"></select>
+        </div>
+        <div class="form-group full">
+          <label for="hwStyle">أسلوب التصحيح</label>
+          <select id="hwStyle" class="form-control">
+            <option value="full" selected>تصحيح شامل + تحديد الغلطة + الحل الصحيح خطوة بخطوة</option>
+            <option value="hint">تلميح ذكي فقط (عشان الطالب يحاول يصحّح بنفسه)</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label for="hwContext">ملاحظة إضافية أو نص السؤال (اختياري)</label>
+          <input type="text" id="hwContext" class="form-control" placeholder="مثال: الدرس عن حل المعادلات الخطية / أوجد قيمة x" />
+        </div>
+      </div>
+
+      <!-- API Key Settings -->
+      <div class="api-box">
+        <div class="api-box-head">
+          <strong>🔑 إعداد Gemini Interactions API</strong>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="api-link">احصل على مفتاح مجاني ↗</a>
+        </div>
+
+        <label for="hwEndpointMode" class="small-label">طريقة الاتصال</label>
+        <select id="hwEndpointMode" class="form-control form-control-sm">
+          <option value="direct">مباشر بمفتاحك (محفوظ في متصفحك فقط)</option>
+          <option value="proxy">عبر السيرفر المحلي (localhost:3001)</option>
+        </select>
+
+        <div id="hwKeyWrap">
+          <label for="hwApiKey" class="small-label">مفتاح GEMINI_API_KEY</label>
+          <input
+            type="password"
+            id="hwApiKey"
+            class="form-control form-control-sm"
+            placeholder="AIza..."
+            dir="ltr"
+            autocomplete="off"
+          />
+          <small class="hint">نفس المفتاح المستخدم في مولّد الاختبارات — يُحفظ محلياً داخل متصفحك فقط (`store: false`).</small>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button type="button" class="btn btn-primary btn-lg" id="gradeBtn">
+          ✨ تصحيح الواجب الآن
+        </button>
+        <button type="button" class="btn btn-outline btn-lg" id="demoBtn" title="جرّب شكل التقرير فوراً بدون مفتاح">
+          👀 معاينة مثال
+        </button>
+      </div>
+      <div class="status-msg" id="hwStatus" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- Results Column -->
+    <section class="card result-card" aria-label="نتيجة التصحيح">
+      <div class="result-empty" id="resultEmpty">
+        <div class="empty-icon">🧠</div>
+        <h3>جاهز لقراءة وتحليل خط اليد</h3>
+        <p>ارفع صورة أي حل رياضي واضغط <strong>"تصحيح الواجب الآن"</strong>، أو اضغط <strong>"معاينة مثال"</strong> لتجربة شكل النتيجة وتقرير الواتساب فوراً.</p>
+      </div>
+
+      <div id="resultContent" hidden>
+        <div class="score-banner" id="scoreBanner">
+          <div>
+            <span class="verdict-pill" id="resVerdict">—</span>
+            <h2 id="resSummary">—</h2>
+          </div>
+          <div class="score-circle">
+            <strong id="resScore">0</strong>
+            <span>/ 10</span>
+          </div>
+        </div>
+
+        <div class="res-block">
+          <h3>📌 المسألة التي تمت قراءتها</h3>
+          <p id="resProblem" class="math-box"></p>
+        </div>
+
+        <div class="res-block">
+          <h3>🔍 تحليل الخطوات خطوة بخطوة</h3>
+          <div class="steps-list" id="resSteps"></div>
+        </div>
+
+        <div class="res-block mistake-block" id="mistakeBlock" hidden>
+          <h3>⚠️ أين حدث الخطأ؟</h3>
+          <p id="resMistake"></p>
+        </div>
+
+        <div class="res-block hint-block" id="hintBlock" hidden>
+          <h3>💡 تلميحة للطالب ليعيد المحاولة</h3>
+          <p id="resHint"></p>
+        </div>
+
+        <div class="res-block solution-block" id="solutionBlock">
+          <h3>✅ الحل الصحيح بالخطوات</h3>
+          <pre id="resSolution"></pre>
+        </div>
+
+        <div class="res-block">
+          <h3>💬 رسالة واتساب جاهزة للطالب / ولي الأمر</h3>
+          <textarea id="resWhatsappText" class="wa-textarea" rows="6"></textarea>
+          <div class="wa-actions">
+            <button type="button" class="btn btn-outline" id="copyWaBtn">نسخ الرسالة</button>
+            <button type="button" class="btn btn-whatsapp" id="openWaBtn">فتح واتساب</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/homework.js"></script>
+</body>
+</html>

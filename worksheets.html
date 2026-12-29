@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مولّد الاختبارات وأوراق العمل | أ. أحمد رأفت عبدالعظيم</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/worksheets.css" />
+</head>
+<body>
+  <!-- Header (hidden when printing) -->
+  <header class="ws-header no-print">
+    <div class="container ws-header-inner">
+      <div class="ws-brand">
+        <span class="brand-mark">أ.ر</span>
+        <div>
+          <h1>مولّد الاختبارات وأوراق العمل (PDF)</h1>
+          <p id="wsTeacherLabel">أ. أحمد رأفت عبدالعظيم — أسئلة فورية أو مخصّصة بالذكاء الاصطناعي مع نموذج إجابة</p>
+        </div>
+      </div>
+      <div class="ws-header-actions">
+        <a href="homework.html" class="btn btn-outline-light btn-sm">📷 مصحّح الواجبات</a>
+        <a href="dashboard.html" class="btn btn-outline-light btn-sm">← لوحة المعلم</a>
+        <a href="index.html" class="btn btn-outline-light btn-sm">الموقع الرئيسي</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container ws-layout">
+    <!-- Controls Sidebar (hidden when printing) -->
+    <aside class="ws-controls no-print" aria-label="إعدادات الاختبار">
+      <form id="generatorForm">
+        <h2>⚙️ إعدادات الورقة</h2>
+
+        <div class="form-group">
+          <label for="wsTitle">عنوان الاختبار / ورقة العمل</label>
+          <input type="text" id="wsTitle" class="form-control" value="اختبار رياضيات قصير" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="wsStage">المرحلة</label>
+            <select id="wsStage" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label for="wsGrade">الصف</label>
+            <select id="wsGrade" class="form-control"></select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="wsCurriculum">المنهج</label>
+            <select id="wsCurriculum" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label for="wsDifficulty">الصعوبة</label>
+            <select id="wsDifficulty" class="form-control">
+              <option value="easy">سهل (تأسيس)</option>
+              <option value="medium" selected>متوسط</option>
+              <option value="hard">متقدّم (تميّز)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="wsCount">عدد الأسئلة</label>
+            <select id="wsCount" class="form-control">
+              <option value="5">5 أسئلة</option>
+              <option value="8" selected>8 أسئلة</option>
+              <option value="10">10 أسئلة</option>
+              <option value="12">12 سؤال</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="wsType">نوع الأسئلة</label>
+            <select id="wsType" class="form-control">
+              <option value="mixed" selected>متنوّع</option>
+              <option value="mcq">اختيار من متعدد</option>
+              <option value="open">مسائل مقالية</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="wsTopic">اسم الدرس / الفكرة (للذكاء الاصطناعي)</label>
+          <input
+            type="text"
+            id="wsTopic"
+            class="form-control"
+            placeholder="مثال: الكسور غير المتشابهة، المعادلات التربيعية، التفاضل..."
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="wsStudentName">اسم الطالب (اختياري)</label>
+          <input type="text" id="wsStudentName" class="form-control" placeholder="اتركه فارغاً ليُكتب يدوياً" />
+        </div>
+
+        <!-- Generation Mode -->
+        <div class="mode-box">
+          <label class="mode-title">طريقة التوليد</label>
+          <div class="mode-radios">
+            <label class="mode-option">
+              <input type="radio" name="genMode" value="local" checked />
+              <span>⚡ مولّد سريع فوري (بدون مفتاح)</span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="genMode" value="gemini" />
+              <span>✨ Gemini AI (أسئلة مخصّصة لأي درس ومنهج)</span>
+            </label>
+          </div>
+
+          <div class="gemini-settings" id="geminiSettings" hidden>
+            <label for="geminiEndpointMode">طريقة الاتصال بـ Gemini</label>
+            <select id="geminiEndpointMode" class="form-control form-control-sm">
+              <option value="direct">مباشر بمفتاحك (محفوظ على جهازك فقط)</option>
+              <option value="proxy">عبر السيرفر المحلي (localhost:3001)</option>
+            </select>
+
+            <div id="apiKeyWrap">
+              <label for="geminiApiKey">مفتاح Gemini API</label>
+              <input
+                type="password"
+                id="geminiApiKey"
+                class="form-control form-control-sm"
+                placeholder="AIza..."
+                dir="ltr"
+                autocomplete="off"
+              />
+              <small class="hint">يُحفظ داخل متصفحك فقط ولا يُرفع لأي مكان. احصل عليه من Google AI Studio.</small>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="generateBtn">
+          🎲 توليد الاختبار الآن
+        </button>
+
+        <div class="status-line" id="genStatus" role="status" aria-live="polite"></div>
+      </form>
+
+      <!-- Action Toolbar -->
+      <div class="export-actions">
+        <label class="toggle-check">
+          <input type="checkbox" id="toggleAnswers" checked />
+          <span>إظهار نموذج الإجابة بالخطوات</span>
+        </label>
+        <label class="toggle-check">
+          <input type="checkbox" id="separateAnswerPage" checked />
+          <span>طباعة نموذج الإجابة في صفحة منفصلة</span>
+        </label>
+        <div class="action-grid">
+          <button type="button" class="btn btn-dark" id="printBtn">🖨️ طباعة / حفظ PDF</button>
+          <button type="button" class="btn btn-whatsapp" id="copyWaBtn">💬 نسخ لواتساب</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Printable Preview Sheet -->
+    <section class="ws-preview-area" aria-label="معاينة ورقة الاختبار">
+      <article class="sheet" id="worksheetSheet">
+        <header class="sheet-header">
+          <div class="sheet-brand">
+            <div class="sheet-logo">أ.ر</div>
+            <div>
+              <h2 id="sheetTitle">اختبار رياضيات قصير</h2>
+              <p id="sheetSubtitle">أ. أحمد رأفت عبدالعظيم — مدرس رياضيات أونلاين</p>
+            </div>
+          </div>
+          <div class="sheet-score-box">
+            <span>الدرجة</span>
+            <strong id="sheetTotalScore">— / 8</strong>
+          </div>
+        </header>
+
+        <div class="sheet-meta-grid">
+          <div><strong>اسم الطالب:</strong> <span id="sheetStudentName">........................................</span></div>
+          <div><strong>التاريخ:</strong> <span id="sheetDate">—</span></div>
+          <div><strong>الصف / المرحلة:</strong> <span id="sheetGrade">—</span></div>
+          <div><strong>المنهج:</strong> <span id="sheetCurriculum">—</span></div>
+        </div>
+
+        <div class="sheet-topic-bar" id="sheetTopicBar" hidden></div>
+
+        <ol class="questions-list" id="questionsList"></ol>
+
+        <footer class="sheet-footer">
+          <span id="sheetFooterContact">تمنياتي بالتوفيق والتميّز • أ. أحمد رأفت عبدالعظيم</span>
+          <span id="sheetSourceBadge" class="no-print">مولّد سريع</span>
+        </footer>
+      </article>
+
+      <!-- Answer Key Sheet -->
+      <article class="sheet answer-sheet" id="answerSheet">
+        <header class="sheet-header answer-header">
+          <div class="sheet-brand">
+            <div class="sheet-logo answer-logo">✓</div>
+            <div>
+              <h2>نموذج الإجابة وخطوات الحل</h2>
+              <p id="answerSubtitle">اختبار رياضيات قصير — أ. أحمد رأفت عبدالعظيم</p>
+            </div>
+          </div>
+          <span class="answer-tag">خاص بالمعلم</span>
+        </header>
+
+        <ol class="answers-list" id="answersList"></ol>
+      </article>
+    </section>
+  </main>
+
+  <div class="toast no-print" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/worksheets.js"></script>
+</body>
+</html>
