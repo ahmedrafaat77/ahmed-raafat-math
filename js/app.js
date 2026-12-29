@@ -623,7 +623,8 @@
       });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(saved.slice(0, 10)));
       renderSavedRequests();
-      showToast("تم تجهيز رسالة الحجز بنجاح");
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+      showToast("راجع رسالة واتساب واضغط إرسال لتأكيد الطلب");
     });
 
     $("#copyBookingMsgBtn").addEventListener("click", async () => {
