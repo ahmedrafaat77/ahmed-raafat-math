@@ -581,6 +581,13 @@
         return;
       }
 
+      const phoneDigits = parentPhone.replace(/\D/g, "");
+      if (phoneDigits.length < 8 || phoneDigits.length > 15) {
+        showToast("اكتب رقم واتساب صحيحًا مع رمز الدولة");
+        $("#parentPhone").focus();
+        return;
+      }
+
       const country = getCountry();
       const stage = getStage($("#bookStage").value);
       const grade = $("#bookGrade").value;

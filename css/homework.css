@@ -16,8 +16,8 @@
   --amber-soft: #fef3c7;
   --danger: #dc2626;
   --danger-soft: #fef2f2;
-  --whatsapp: #16a34a;
-  --whatsapp-dark: #15803d;
+  --whatsapp: #25d366;
+  --whatsapp-dark: #1da851;
   --radius: 16px;
   --shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
 }
@@ -171,7 +171,7 @@ textarea {
 
 .btn-whatsapp {
   background: var(--whatsapp);
-  color: #fff;
+  color: #073b22;
 }
 
 .btn-whatsapp:hover {
