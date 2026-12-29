@@ -19,8 +19,8 @@
   --indigo-soft: #eef2ff;
   --danger: #dc2626;
   --danger-soft: #fef2f2;
-  --whatsapp: #171717;
-  --whatsapp-dark: #000000;
+  --whatsapp: #25d366;
+  --whatsapp-dark: #1da851;
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 24px;
@@ -268,8 +268,8 @@ img {
 
 .btn-whatsapp {
   background: var(--whatsapp);
-  color: #fff;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  color: #073b22;
+  box-shadow: 0 8px 20px rgba(37, 211, 102, 0.28);
 }
 
 .btn-whatsapp:hover {
@@ -1383,10 +1383,10 @@ img {
   padding: 0.78rem 1.2rem;
   border-radius: 999px;
   background: var(--whatsapp);
-  color: #fff;
+  color: #073b22;
   font-weight: 800;
   font-size: 0.92rem;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 12px 28px rgba(37, 211, 102, 0.38);
   transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
